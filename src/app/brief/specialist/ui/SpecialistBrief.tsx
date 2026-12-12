@@ -13,6 +13,7 @@ import Stage from "@/components/brief/Stage";
 import TextAnswer from "@/components/brief/TextAnswer";
 import Thinking from "@/components/brief/Thinking";
 import { errorMessage } from "@/lib/api";
+import { cleanText, contactError } from "@/lib/validation";
 import type { BaseQuestion, SpecialistBrief as Brief, SpecialistType } from "@/types/brief";
 import type { SkillCategory } from "@/types/skill";
 
@@ -167,16 +168,30 @@ function Flow() {
                             className="field"
                             autoFocus
                             placeholder="Имя или название команды"
+                            aria-label="Имя или название команды"
+                            autoComplete="name"
                             value={displayName}
                             maxLength={100}
-                            onChange={(e) => setDisplayName(e.target.value)}
+                            onChange={(e) => setDisplayName(cleanText(e.target.value))}
+                            onBlur={() => setDisplayName((v) => v.trim())}
                         />
-                        <input
-                            className="field"
-                            placeholder="Контакт: Telegram, телефон или почта"
-                            value={contact}
-                            onChange={(e) => setContact(e.target.value)}
-                        />
+                        <div>
+                            <input
+                                className="field"
+                                placeholder="Контакт: @telegram, телефон или почта"
+                                aria-label="Контакт для связи"
+                                autoComplete="off"
+                                autoCapitalize="none"
+                                spellCheck={false}
+                                value={contact}
+                                maxLength={200}
+                                onChange={(e) => setContact(cleanText(e.target.value))}
+                                onBlur={() => setContact((v) => v.trim())}
+                            />
+                            {contact.trim() && contactError(contact) && (
+                                <p className="mt-1.5 text-xs text-white/40">{contactError(contact)}</p>
+                            )}
+                        </div>
                         <div className="grid grid-cols-2 gap-3">
                             {(
                                 [
@@ -205,7 +220,7 @@ function Flow() {
                             setPhase("base");
                         }}
                         onBack={() => setPhase("intro")}
-                        disabled={!displayName.trim() || contact.trim().length < 3}
+                        disabled={!displayName.trim() || !!contactError(contact)}
                     />
                 </Stage>
             )}

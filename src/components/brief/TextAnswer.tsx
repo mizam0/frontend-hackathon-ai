@@ -17,6 +17,7 @@ type Props = {
     multiline?: boolean;
     error?: string;
     busy?: boolean;
+    max?: number;
 };
 
 export default function TextAnswer({
@@ -32,6 +33,7 @@ export default function TextAnswer({
     multiline = true,
     error,
     busy,
+    max = 10000,
 }: Props) {
     const len = value.trim().length;
     const ready = optional ? true : len >= min;
@@ -51,6 +53,7 @@ export default function TextAnswer({
                     rows={rows}
                     className="field resize-none text-base leading-7"
                     placeholder={placeholder}
+                    maxLength={max}
                     value={value}
                     onChange={(e) => onChange(e.target.value)}
                     onKeyDown={onKey}
@@ -60,16 +63,23 @@ export default function TextAnswer({
                     autoFocus
                     className="field text-base"
                     placeholder={placeholder}
+                    maxLength={max}
                     value={value}
                     onChange={(e) => onChange(e.target.value)}
                     onKeyDown={onKey}
                 />
             )}
 
-            {min > 0 && !optional && len < min && len > 0 && (
+            {min > 0 && !optional && len < min && len > 0 ? (
                 <p className="mt-2 text-xs text-white/35">
                     Ещё хотя бы {min - len} симв. — так нам проще вас понять
                 </p>
+            ) : (
+                value.length > max * 0.8 && (
+                    <p className="mt-2 text-right text-xs text-white/35">
+                        {value.length} / {max}
+                    </p>
+                )
             )}
 
             <Controls

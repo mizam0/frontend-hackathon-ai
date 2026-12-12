@@ -84,6 +84,7 @@ export default function DisciplineTab() {
                             <textarea
                                 className="field mt-4 resize-none"
                                 rows={4}
+                                maxLength={5000}
                                 value={text}
                                 onChange={(e) => setText(e.target.value)}
                             />

@@ -8,6 +8,7 @@ import { useState, type FormEvent } from "react";
 
 import RoleToggle from "@/app/auth/ui/RoleToggle";
 import { useAuth } from "@/components/providers/AuthProvider";
+import EmailInput from "@/components/ui/EmailInput";
 import type { Role } from "@/types/user";
 
 const ease = [0.22, 1, 0.36, 1] as const;
@@ -101,15 +102,11 @@ export default function Hero() {
                         <form onSubmit={submit} className="card space-y-3 p-4 shadow-2xl shadow-black/40 sm:p-5">
                             <RoleToggle value={role} onChange={setRole} />
                             <div className="flex flex-col gap-3 sm:flex-row">
-                                <input
-                                    className="field"
-                                    type="email"
-                                    required
-                                    autoComplete="email"
+                                <EmailInput
                                     placeholder="Ваша почта"
                                     aria-label="Ваша почта"
                                     value={email}
-                                    onChange={(e) => setEmail(e.target.value)}
+                                    onChange={setEmail}
                                 />
                                 <button className="btn shrink-0">
                                     {role === "BUSINESS" ? "Описать задачу" : "Найти заказы"}

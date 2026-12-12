@@ -8,8 +8,10 @@ import { useEffect, useRef, useState, type FormEvent } from "react";
 
 import { authApi } from "@/api/auth";
 import { useAuth } from "@/components/providers/AuthProvider";
+import EmailInput from "@/components/ui/EmailInput";
 import Spinner from "@/components/ui/Spinner";
 import { errorMessage } from "@/lib/api";
+import { digitsOnly } from "@/lib/validation";
 import type { Role } from "@/types/user";
 
 import RoleToggle from "./RoleToggle";
@@ -114,15 +116,7 @@ export default function AuthForm() {
                                     </p>
                                 </div>
                                 <RoleToggle value={role} onChange={setRole} />
-                                <input
-                                    className="field"
-                                    type="email"
-                                    required
-                                    autoComplete="email"
-                                    placeholder="you@company.ru"
-                                    value={email}
-                                    onChange={(e) => setEmail(e.target.value)}
-                                />
+                                <EmailInput placeholder="you@company.ru" value={email} onChange={setEmail} />
                                 {error && <p className="text-sm text-danger">{error}</p>}
                                 <button className="btn w-full" disabled={busy}>
                                     {busy ? "Секунду…" : "Продолжить"} <ArrowRight size={18} weight="bold" />
@@ -149,19 +143,13 @@ export default function AuthForm() {
                                     <p className="eyebrow">С возвращением</p>
                                     <h1 className="mt-3 text-3xl font-bold tracking-tight">Вход</h1>
                                 </div>
-                                <input
-                                    className="field"
-                                    type="email"
-                                    required
-                                    autoComplete="email"
-                                    placeholder="Почта"
-                                    value={email}
-                                    onChange={(e) => setEmail(e.target.value)}
-                                />
+                                <EmailInput placeholder="Почта" value={email} onChange={setEmail} />
                                 <input
                                     className="field"
                                     type="password"
                                     required
+                                    minLength={8}
+                                    maxLength={72}
                                     autoComplete="current-password"
                                     placeholder="Пароль"
                                     value={password}
@@ -211,11 +199,12 @@ export default function AuthForm() {
                                 <input
                                     className="field text-center text-2xl tracking-[0.5em]"
                                     inputMode="numeric"
+                                    autoComplete="one-time-code"
                                     maxLength={6}
                                     autoFocus
                                     placeholder="000000"
                                     value={code}
-                                    onChange={(e) => setCode(e.target.value.replace(/\D/g, ""))}
+                                    onChange={(e) => setCode(digitsOnly(e.target.value, 6))}
                                 />
                                 {error && <p className="text-sm text-danger">{error}</p>}
                                 <button className="btn w-full" disabled={busy || code.length !== 6}>

@@ -5,9 +5,22 @@ import { useState, type FormEvent } from "react";
 
 import { verificationApi } from "@/api/specialist";
 import { useAuth } from "@/components/providers/AuthProvider";
+import PhoneInput from "@/components/ui/PhoneInput";
 import Spinner from "@/components/ui/Spinner";
 import { useLoad } from "@/hooks/useLoad";
+import { useTouched } from "@/hooks/useTouched";
 import { errorMessage } from "@/lib/api";
+import {
+    cleanName,
+    cleanText,
+    digitsError,
+    digitsOnly,
+    formatPhone,
+    fullNameError,
+    nameError,
+    normalizePhone,
+    phoneError,
+} from "@/lib/validation";
 import type { LegalForm, VerificationForm } from "@/types/verification";
 
 const FORMS: { value: LegalForm; label: string }[] = [
@@ -17,43 +30,71 @@ const FORMS: { value: LegalForm; label: string }[] = [
     { value: "JSC", label: "АО" },
 ];
 
-type Field = { key: keyof VerificationForm; label: string; placeholder?: string };
+type Field = {
+    key: keyof VerificationForm;
+    label: string;
+    placeholder?: string;
+    kind: "text" | "fullName" | "digits" | "phone";
+    len?: number;
+    max?: number;
+    min?: number;
+};
 
 const BANK: Field[] = [
-    { key: "bankName", label: "Банк" },
-    { key: "bik", label: "БИК", placeholder: "9 цифр" },
-    { key: "accountNumber", label: "Расчётный счёт", placeholder: "20 цифр" },
-    { key: "corrAccount", label: "Корр. счёт", placeholder: "20 цифр" },
+    { key: "bankName", label: "Банк", kind: "text", min: 2, max: 200 },
+    { key: "bik", label: "БИК", kind: "digits", len: 9, placeholder: "9 цифр" },
+    { key: "accountNumber", label: "Расчётный счёт", kind: "digits", len: 20, placeholder: "20 цифр" },
+    { key: "corrAccount", label: "Корр. счёт", kind: "digits", len: 20, placeholder: "20 цифр" },
+];
+
+const ORG: Field[] = [
+    { key: "companyName", label: "Название организации", kind: "text", min: 2, max: 300 },
+    { key: "inn", label: "ИНН", kind: "digits", len: 10, placeholder: "10 цифр" },
+    { key: "kpp", label: "КПП", kind: "digits", len: 9, placeholder: "9 цифр" },
+    { key: "ogrn", label: "ОГРН", kind: "digits", len: 13, placeholder: "13 цифр" },
+    { key: "legalAddress", label: "Юридический адрес", kind: "text", min: 5, max: 500 },
+    ...BANK,
 ];
 
 const FIELDS: Record<LegalForm, Field[]> = {
     SELF_EMPLOYED: [
-        { key: "fullName", label: "ФИО" },
-        { key: "inn", label: "ИНН", placeholder: "12 цифр" },
-        { key: "phoneForPayout", label: "Телефон для выплат", placeholder: "+79000000000" },
+        { key: "fullName", label: "ФИО", kind: "fullName", max: 200, placeholder: "Иванов Иван Иванович" },
+        { key: "inn", label: "ИНН", kind: "digits", len: 12, placeholder: "12 цифр" },
+        { key: "phoneForPayout", label: "Телефон для выплат", kind: "phone" },
     ],
     SOLE_PROPRIETOR: [
-        { key: "fullName", label: "ФИО" },
-        { key: "inn", label: "ИНН", placeholder: "12 цифр" },
-        { key: "ogrn", label: "ОГРНИП", placeholder: "15 цифр" },
+        { key: "fullName", label: "ФИО", kind: "fullName", max: 200, placeholder: "Иванов Иван Иванович" },
+        { key: "inn", label: "ИНН", kind: "digits", len: 12, placeholder: "12 цифр" },
+        { key: "ogrn", label: "ОГРНИП", kind: "digits", len: 15, placeholder: "15 цифр" },
+        { key: "legalAddress", label: "Юридический адрес", kind: "text", min: 5, max: 500 },
         ...BANK,
     ],
-    LLC: [
-        { key: "companyName", label: "Название организации" },
-        { key: "inn", label: "ИНН", placeholder: "10 цифр" },
-        { key: "kpp", label: "КПП", placeholder: "9 цифр" },
-        { key: "ogrn", label: "ОГРН", placeholder: "13 цифр" },
-        { key: "legalAddress", label: "Юридический адрес" },
-        ...BANK,
-    ],
-    JSC: [
-        { key: "companyName", label: "Название организации" },
-        { key: "inn", label: "ИНН", placeholder: "10 цифр" },
-        { key: "kpp", label: "КПП", placeholder: "9 цифр" },
-        { key: "ogrn", label: "ОГРН", placeholder: "13 цифр" },
-        { key: "legalAddress", label: "Юридический адрес" },
-        ...BANK,
-    ],
+    LLC: ORG,
+    JSC: ORG,
+};
+
+const sanitize = (f: Field, v: string) => {
+    if (f.kind === "digits") return digitsOnly(v, f.len ?? 20);
+    if (f.kind === "phone") return formatPhone(v);
+    if (f.kind === "fullName") return cleanName(v).slice(0, f.max);
+    return cleanText(v).slice(0, f.max);
+};
+
+const fieldError = (f: Field, v: string) => {
+    if (f.kind === "digits") return f.key === "corrAccount" && !v ? null : digitsError(v, f.len ?? 0, f.label);
+    if (f.kind === "phone") return phoneError(v, true);
+    if (f.kind === "fullName") return fullNameError(v);
+    return nameError(v, f.label, f.min ?? 2);
+};
+
+const toPayload = (form: VerificationForm): VerificationForm => {
+    const out: Record<string, string> = { legalForm: form.legalForm };
+    for (const f of FIELDS[form.legalForm]) {
+        const raw = ((form[f.key] as string | undefined) ?? "").trim();
+        if (!raw) continue;
+        out[f.key] = f.kind === "phone" ? normalizePhone(raw) : raw;
+    }
+    return out as VerificationForm;
 };
 
 export default function VerificationTab() {
@@ -63,6 +104,7 @@ export default function VerificationTab() {
     const [err, setErr] = useState("");
     const [busy, setBusy] = useState(false);
     const [editing, setEditing] = useState(false);
+    const touched = useTouched();
 
     if (!isVerified) {
         return (
@@ -82,12 +124,23 @@ export default function VerificationTab() {
     const status = data.verificationStatus;
     const showForm = status === "NONE" || (status === "REJECTED" && editing);
 
+    const fields = FIELDS[form.legalForm];
+    const errors = Object.fromEntries(
+        fields.map((f) => [f.key, fieldError(f, ((form[f.key] as string | undefined) ?? "").trim())]),
+    );
+    const hasErrors = Object.values(errors).some(Boolean);
+
     const submit = async (e: FormEvent) => {
         e.preventDefault();
+        touched.submit();
+        if (hasErrors) {
+            setErr("Проверьте поля, отмеченные красным");
+            return;
+        }
         setBusy(true);
         setErr("");
         try {
-            await verificationApi.submit(form);
+            await verificationApi.submit(toPayload(form));
             setEditing(false);
             await Promise.all([refetch(), reload()]);
         } catch (e2) {
@@ -131,7 +184,7 @@ export default function VerificationTab() {
             )}
 
             {showForm && (
-                <form onSubmit={submit} className="card max-w-2xl space-y-5 p-6 sm:p-8">
+                <form onSubmit={submit} noValidate className="card max-w-2xl space-y-5 p-6 sm:p-8">
                     <p className="text-sm text-muted">
                         Мы работаем только с самозанятыми, ИП и юрлицами. Физлица не принимаются: выплатить им нельзя.
                     </p>
@@ -153,18 +206,39 @@ export default function VerificationTab() {
                     </div>
 
                     <div className="grid gap-4 sm:grid-cols-2">
-                        {FIELDS[form.legalForm].map((f) => (
-                            <label key={f.key} className="block">
-                                <span className="mb-2 block text-sm text-white/60">{f.label}</span>
-                                <input
-                                    className="field"
-                                    required
-                                    placeholder={f.placeholder}
-                                    value={(form[f.key] as string | undefined) ?? ""}
-                                    onChange={(e) => setForm((s) => ({ ...s, [f.key]: e.target.value.trim() }))}
-                                />
-                            </label>
-                        ))}
+                        {fields.map((f) => {
+                            const value = (form[f.key] as string | undefined) ?? "";
+                            const error = touched.show(f.key) ? errors[f.key] : null;
+                            const props = {
+                                className: `field ${error ? "border-danger!" : ""}`,
+                                required: f.key !== "corrAccount",
+                                "aria-invalid": !!error,
+                                value,
+                                onBlur: () => {
+                                    touched.touch(f.key);
+                                    setForm((s) => ({ ...s, [f.key]: value.trim() }));
+                                },
+                            };
+                            const set = (v: string) => setForm((s) => ({ ...s, [f.key]: sanitize(f, v) }));
+                            return (
+                                <label key={f.key} className={f.key === "legalAddress" ? "block sm:col-span-2" : "block"}>
+                                    <span className="mb-2 block text-sm text-white/60">{f.label}</span>
+                                    {f.kind === "phone" ? (
+                                        <PhoneInput {...props} onChange={set} />
+                                    ) : (
+                                        <input
+                                            {...props}
+                                            placeholder={f.placeholder}
+                                            maxLength={f.len ?? f.max}
+                                            inputMode={f.kind === "digits" ? "numeric" : undefined}
+                                            autoComplete="off"
+                                            onChange={(e) => set(e.target.value)}
+                                        />
+                                    )}
+                                    {error && <span className="mt-1.5 block text-xs text-danger">{error}</span>}
+                                </label>
+                            );
+                        })}
                     </div>
 
                     {err && <p className="text-sm text-danger">{err}</p>}

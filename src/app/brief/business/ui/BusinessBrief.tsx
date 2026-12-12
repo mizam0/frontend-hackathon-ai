@@ -10,14 +10,14 @@ import CutsceneShell from "@/components/brief/CutsceneShell";
 import Stage from "@/components/brief/Stage";
 import TextAnswer from "@/components/brief/TextAnswer";
 import Thinking from "@/components/brief/Thinking";
+import PhoneInput from "@/components/ui/PhoneInput";
 import { errorMessage } from "@/lib/api";
+import { cleanName, isPhoneComplete, nameError, normalizePhone, phoneError } from "@/lib/validation";
 import type { BaseQuestion, BusinessBrief as Brief, Solution } from "@/types/brief";
 
 import SolutionStep from "./SolutionStep";
 
 type Phase = "intro" | "base" | "creating" | "ai" | "training" | "solving" | "solutions";
-
-const PHONE = /^\+?\d[\d\s()-]{9,17}$/;
 
 export default function BusinessBrief() {
     return (
@@ -88,7 +88,9 @@ function Flow() {
             const res = await businessBriefsApi.answer(brief.id, {
                 answers: brief.aiQuestions.map((q) => ({ id: q.id, answer: aiAnswers[q.id] ?? "" })),
                 needTraining: !!needTraining,
-                ...(needTraining ? { traineeName: trainee.name.trim(), traineePhone: trainee.phone.trim() } : {}),
+                ...(needTraining
+                    ? { traineeName: trainee.name.trim(), traineePhone: normalizePhone(trainee.phone) }
+                    : {}),
             });
             if (!res.order || !res.solutions?.length) {
                 router.replace("/profile");
@@ -124,7 +126,8 @@ function Flow() {
     };
 
     const trainingValid =
-        needTraining === false || (needTraining === true && trainee.name.trim().length >= 2 && PHONE.test(trainee.phone.trim()));
+        needTraining === false ||
+        (needTraining === true && !nameError(trainee.name) && isPhoneComplete(trainee.phone));
 
     return (
         <CutsceneShell label="Бриф" progress={progress} onClose={close}>
@@ -215,19 +218,31 @@ function Flow() {
 
                     {needTraining && (
                         <div className="mt-4 space-y-3">
-                            <input
-                                className="field"
-                                placeholder="Имя сотрудника"
-                                value={trainee.name}
-                                onChange={(e) => setTrainee((t) => ({ ...t, name: e.target.value }))}
-                            />
-                            <input
-                                className="field"
-                                placeholder="+7 900 000-00-00"
-                                inputMode="tel"
-                                value={trainee.phone}
-                                onChange={(e) => setTrainee((t) => ({ ...t, phone: e.target.value }))}
-                            />
+                            <div>
+                                <input
+                                    className="field"
+                                    placeholder="Имя сотрудника"
+                                    aria-label="Имя сотрудника"
+                                    autoComplete="off"
+                                    maxLength={100}
+                                    value={trainee.name}
+                                    onChange={(e) => setTrainee((t) => ({ ...t, name: cleanName(e.target.value) }))}
+                                    onBlur={() => setTrainee((t) => ({ ...t, name: t.name.trim() }))}
+                                />
+                                {trainee.name.trim() && nameError(trainee.name) && (
+                                    <p className="mt-1.5 text-xs text-danger">{nameError(trainee.name, "Имя")}</p>
+                                )}
+                            </div>
+                            <div>
+                                <PhoneInput
+                                    aria-label="Телефон сотрудника"
+                                    value={trainee.phone}
+                                    onChange={(v) => setTrainee((t) => ({ ...t, phone: v }))}
+                                />
+                                {trainee.phone.length > 4 && phoneError(trainee.phone) && (
+                                    <p className="mt-1.5 text-xs text-white/40">{phoneError(trainee.phone)}</p>
+                                )}
+                            </div>
                         </div>
                     )}
 

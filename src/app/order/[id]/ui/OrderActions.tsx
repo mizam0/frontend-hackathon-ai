@@ -181,6 +181,7 @@ function Review({ order, onChanged }: Props) {
                     <textarea
                         className="field resize-none"
                         rows={3}
+                        maxLength={5000}
                         placeholder="Что нужно исправить? (минимум 10 символов)"
                         value={reason}
                         onChange={(e) => setReason(e.target.value)}

@@ -4,7 +4,12 @@ import { Star } from "@phosphor-icons/react";
 import { useState } from "react";
 
 import { reviewsApi } from "@/api/specialist";
+import CountHint from "@/components/ui/CountHint";
+import PhoneInput from "@/components/ui/PhoneInput";
 import { errorMessage } from "@/lib/api";
+import { isPhoneComplete, normalizePhone, phoneError } from "@/lib/validation";
+
+const COMMENT_MAX = 3000;
 
 export default function ReviewForm({ orderId }: { orderId: string }) {
     const [rating, setRating] = useState(0);
@@ -14,6 +19,7 @@ export default function ReviewForm({ orderId }: { orderId: string }) {
     const [busy, setBusy] = useState(false);
     const [error, setError] = useState("");
     const [done, setDone] = useState(false);
+    const phoneInvalid = allowContact && !isPhoneComplete(phone);
 
     const submit = async () => {
         setBusy(true);
@@ -24,7 +30,7 @@ export default function ReviewForm({ orderId }: { orderId: string }) {
                 rating,
                 allowContact,
                 ...(comment.trim() ? { comment: comment.trim() } : {}),
-                ...(allowContact && phone.trim() ? { contactPhone: phone.trim() } : {}),
+                ...(allowContact ? { contactPhone: normalizePhone(phone) } : {}),
             });
             setDone(true);
         } catch (e) {
@@ -71,13 +77,18 @@ export default function ReviewForm({ orderId }: { orderId: string }) {
                 ))}
             </div>
 
-            <textarea
-                className="field resize-none"
-                rows={3}
-                placeholder="Комментарий (необязательно)"
-                value={comment}
-                onChange={(e) => setComment(e.target.value)}
-            />
+            <div>
+                <textarea
+                    className="field resize-none"
+                    rows={3}
+                    maxLength={COMMENT_MAX}
+                    placeholder="Комментарий (необязательно)"
+                    aria-label="Комментарий"
+                    value={comment}
+                    onChange={(e) => setComment(e.target.value)}
+                />
+                <CountHint value={comment} max={COMMENT_MAX} />
+            </div>
 
             <label className="flex cursor-pointer items-center gap-3 text-sm text-white/70">
                 <input
@@ -89,17 +100,16 @@ export default function ReviewForm({ orderId }: { orderId: string }) {
                 Показать мой телефон в отзыве, чтобы со мной могли связаться
             </label>
             {allowContact && (
-                <input
-                    className="field"
-                    inputMode="tel"
-                    placeholder="+7 900 000-00-00"
-                    value={phone}
-                    onChange={(e) => setPhone(e.target.value)}
-                />
+                <div>
+                    <PhoneInput aria-label="Телефон для связи" value={phone} onChange={setPhone} />
+                    {phone.length > 4 && phoneError(phone) && (
+                        <p className="mt-1.5 text-xs text-white/40">{phoneError(phone)}</p>
+                    )}
+                </div>
             )}
 
             {error && <p className="text-sm text-danger">{error}</p>}
-            <button className="btn" disabled={busy || rating === 0} onClick={submit}>
+            <button className="btn w-full sm:w-auto" disabled={busy || rating === 0 || phoneInvalid} onClick={submit}>
                 {busy ? "Отправляем…" : "Отправить отзыв"}
             </button>
         </div>

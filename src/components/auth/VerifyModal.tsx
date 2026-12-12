@@ -7,6 +7,7 @@ import { useEffect, useState, type FormEvent } from "react";
 import { authApi } from "@/api/auth";
 import { useAuth } from "@/components/providers/AuthProvider";
 import { errorMessage } from "@/lib/api";
+import { digitsOnly } from "@/lib/validation";
 
 export default function VerifyModal() {
     const { user, verifyOpen, closeVerify, reload } = useAuth();
@@ -88,11 +89,12 @@ export default function VerifyModal() {
                         <input
                             className="field mt-6 text-center text-2xl tracking-[0.5em]"
                             inputMode="numeric"
+                            autoComplete="one-time-code"
                             maxLength={6}
                             autoFocus
                             placeholder="000000"
                             value={code}
-                            onChange={(e) => setCode(e.target.value.replace(/\D/g, ""))}
+                            onChange={(e) => setCode(digitsOnly(e.target.value, 6))}
                         />
 
                         {error && <p className="mt-3 text-sm text-danger">{error}</p>}

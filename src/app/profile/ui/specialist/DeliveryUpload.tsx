@@ -78,6 +78,7 @@ export default function DeliveryUpload({ orderId, onDone }: { orderId: string; o
             <textarea
                 className="field resize-none"
                 rows={3}
+                maxLength={10000}
                 placeholder="Комментарий для заказчика (минимум 10 символов)"
                 value={comment}
                 onChange={(e) => setComment(e.target.value)}

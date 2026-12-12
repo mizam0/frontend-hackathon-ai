@@ -7,6 +7,7 @@ import Modal from "@/components/ui/Modal";
 import Spinner from "@/components/ui/Spinner";
 import { errorMessage } from "@/lib/api";
 import { daysWord, formatDateTime, formatMoney } from "@/lib/format";
+import { digitsOnly } from "@/lib/validation";
 import type { Assignment } from "@/types/assignment";
 
 import DeliveryUpload from "./DeliveryUpload";
@@ -137,6 +138,7 @@ export default function AssignmentModal({ id, onClose, onChanged }: Props) {
                             <textarea
                                 className="field resize-none"
                                 rows={3}
+                                maxLength={2000}
                                 placeholder="Почему отказываетесь? (минимум 5 символов)"
                                 value={reason}
                                 onChange={(e) => setReason(e.target.value)}
@@ -165,20 +167,28 @@ export default function AssignmentModal({ id, onClose, onChanged }: Props) {
                                     className="field"
                                     inputMode="numeric"
                                     placeholder="Ваша цена, ₽"
+                                    aria-label="Ваша цена, ₽"
+                                    maxLength={9}
                                     value={price}
-                                    onChange={(e) => setPrice(e.target.value.replace(/\D/g, ""))}
+                                    onChange={(e) => setPrice(digitsOnly(e.target.value, 9).replace(/^0+/, ""))}
                                 />
                                 <input
                                     className="field"
                                     inputMode="numeric"
-                                    placeholder="Срок, дней"
+                                    placeholder="Срок, дней (1–365)"
+                                    aria-label="Срок, дней"
+                                    maxLength={3}
                                     value={days}
-                                    onChange={(e) => setDays(e.target.value.replace(/\D/g, ""))}
+                                    onChange={(e) => {
+                                        const d = digitsOnly(e.target.value, 3).replace(/^0+/, "");
+                                        setDays(d && Number(d) > 365 ? "365" : d);
+                                    }}
                                 />
                             </div>
                             <textarea
                                 className="field resize-none"
                                 rows={3}
+                                maxLength={3000}
                                 placeholder="Обоснование (минимум 10 символов)"
                                 value={reason}
                                 onChange={(e) => setReason(e.target.value)}

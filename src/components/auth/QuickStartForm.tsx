@@ -7,6 +7,7 @@ import { useState, type FormEvent } from "react";
 
 import RoleToggle from "@/app/auth/ui/RoleToggle";
 import { useAuth } from "@/components/providers/AuthProvider";
+import EmailInput from "@/components/ui/EmailInput";
 import type { Role } from "@/types/user";
 
 export default function QuickStartForm({ className = "" }: { className?: string }) {
@@ -34,16 +35,7 @@ export default function QuickStartForm({ className = "" }: { className?: string 
         <form onSubmit={submit} className={`space-y-3 text-left ${className}`}>
             <RoleToggle value={role} onChange={setRole} />
             <div className="flex flex-col gap-3 sm:flex-row">
-                <input
-                    className="field"
-                    type="email"
-                    required
-                    autoComplete="email"
-                    placeholder="Ваша почта"
-                    aria-label="Ваша почта"
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                />
+                <EmailInput placeholder="Ваша почта" aria-label="Ваша почта" value={email} onChange={setEmail} />
                 <button className="btn shrink-0">
                     {role === "BUSINESS" ? "Описать задачу" : "Начать"}
                     <ArrowRight size={18} weight="bold" />
