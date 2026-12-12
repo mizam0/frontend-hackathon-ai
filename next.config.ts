@@ -5,6 +5,11 @@ const config: NextConfig = {
         agentUpgrade: false,
     },
     agentRules: false,
+    poweredByHeader: false,
+
+    images: {
+        remotePatterns: [{ protocol: "https", hostname: "images.unsplash.com" }],
+    },
 
     async rewrites() {
         const api = process.env.BACKEND_URL ?? "http://localhost:4000";

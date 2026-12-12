@@ -84,4 +84,61 @@ body {
     &:hover {
         @apply border-white/25 bg-white/5;
     }
+
+    &:disabled {
+        @apply cursor-not-allowed opacity-50;
+    }
+}
+
+:root {
+    --warning: #f5b942;
+}
+
+@theme inline {
+    --color-danger: var(--danger);
+    --color-warning: var(--warning);
+}
+
+@utility card {
+    @apply rounded-2xl border border-white/10 bg-surface;
+}
+
+@utility eyebrow {
+    @apply text-[11px] font-semibold tracking-[0.14em] text-accent uppercase;
+}
+
+@utility bg-grid {
+    background-image:
+        linear-gradient(to right, rgb(255 255 255 / 0.03) 1px, transparent 1px),
+        linear-gradient(to bottom, rgb(255 255 255 / 0.03) 1px, transparent 1px);
+    background-size: 56px 56px;
+}
+
+@keyframes glitch {
+    0%,
+    100% {
+        transform: translate(0);
+    }
+    20% {
+        transform: translate(-3px, 2px);
+    }
+    40% {
+        transform: translate(3px, -2px);
+    }
+    60% {
+        transform: translate(-2px, -1px);
+    }
+    80% {
+        transform: translate(2px, 1px);
+    }
+}
+
+@utility animate-glitch {
+    animation: glitch 0.5s steps(2) infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    html {
+        scroll-behavior: auto;
+    }
 }
