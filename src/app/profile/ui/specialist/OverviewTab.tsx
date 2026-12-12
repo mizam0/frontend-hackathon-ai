@@ -1,14 +1,18 @@
 "use client";
 
-import { EnvelopeSimple, Gauge, ListChecks, ShieldCheck, Warning } from "@phosphor-icons/react";
+import { CaretDown, EnvelopeSimple, Gauge, ListChecks, ShieldCheck, Warning } from "@phosphor-icons/react";
+import { AnimatePresence, motion } from "framer-motion";
 import { useState } from "react";
 
+import { assignmentsApi } from "@/api/specialist";
 import { usersApi } from "@/api/users";
 import { useAuth } from "@/components/providers/AuthProvider";
 import Spinner from "@/components/ui/Spinner";
 import { useLoad } from "@/hooks/useLoad";
 import { errorMessage } from "@/lib/api";
 import { formatDate } from "@/lib/format";
+import { isFinished, SPECIALIST_ORDER_STATUS, TONE_CLASS } from "@/lib/order-status";
+import type { Assignment } from "@/types/assignment";
 import type { VerificationStatus } from "@/types/verification";
 
 const VERIFY_LABEL: Record<VerificationStatus, string> = {
@@ -18,14 +22,23 @@ const VERIFY_LABEL: Record<VerificationStatus, string> = {
     REJECTED: "Отклонена",
 };
 
-export default function OverviewTab({ goTo }: { goTo: (tab: "verification" | "discipline") => void }) {
+export default function OverviewTab({ goTo }: { goTo: (tab: "verification" | "discipline" | "assignments") => void }) {
     const { user, isVerified, openVerify, reload } = useAuth();
     const { data: coef, loading } = useLoad(() => usersApi.coefficient(), [isVerified]);
+    const { data: assignments } = useLoad<Assignment[]>(
+        () => (isVerified ? assignmentsApi.list() : Promise.resolve([])),
+        [isVerified],
+    );
     const [error, setError] = useState("");
     const [busy, setBusy] = useState(false);
+    const [showSkills, setShowSkills] = useState(false);
 
     const sp = user?.specialistProfile;
     if (!sp) return <Spinner />;
+
+    const current = (assignments ?? []).filter(
+        (a) => ["OFFERED", "ACCEPTED", "DISPUTING"].includes(a.status) && !isFinished(a.order.status),
+    );
 
     const approved = sp.verificationStatus === "APPROVED";
     const canToggle = approved && !sp.isBanned;
@@ -74,6 +87,29 @@ export default function OverviewTab({ goTo }: { goTo: (tab: "verification" | "di
                 />
             )}
 
+            {current.map((a) => {
+                const s = a.status === "OFFERED" ? null : SPECIALIST_ORDER_STATUS[a.order.status];
+                return (
+                    <div key={a.id} className="card flex flex-col gap-4 p-5 sm:flex-row sm:items-center">
+                        <div className="min-w-0 flex-1">
+                            <p className="text-xs text-white/40">
+                                {a.status === "OFFERED" ? "Новое предложение" : "Текущий заказ"}
+                            </p>
+                            <p className="mt-1 truncate font-semibold">{a.order.title ?? "Заказ"}</p>
+                            {s && <p className="mt-1 text-sm text-white/60">{s.hint}</p>}
+                        </div>
+                        {s && (
+                            <span className={`rounded-full border px-3 py-1 text-xs font-medium ${TONE_CLASS[s.tone]}`}>
+                                {s.label}
+                            </span>
+                        )}
+                        <button className="btn-outline shrink-0" onClick={() => goTo("assignments")}>
+                            Открыть
+                        </button>
+                    </div>
+                );
+            })}
+
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
                 <Stat icon={<Gauge size={20} />} label="Коэффициент" value={sp.coefficient.toFixed(2)} />
                 <Stat icon={<ListChecks size={20} />} label="Выполнено" value={String(sp.completedOrders)} />
@@ -109,19 +145,39 @@ export default function OverviewTab({ goTo }: { goTo: (tab: "verification" | "di
             </div>
 
             {!!sp.skills?.length && (
-                <div className="card p-6">
-                    <p className="font-semibold">Навыки</p>
-                    <div className="mt-4 flex flex-wrap gap-2">
-                        {sp.skills.map(({ skill, level }) => (
-                            <span
-                                key={skill.id}
-                                className="rounded-full border border-white/10 bg-white/5 px-3 py-1.5 text-sm"
+                <div className="card overflow-hidden">
+                    <button
+                        onClick={() => setShowSkills((v) => !v)}
+                        aria-expanded={showSkills}
+                        className="flex w-full cursor-pointer items-center justify-between px-6 py-5 text-left transition hover:bg-white/3"
+                    >
+                        <span className="font-semibold">
+                            Навыки <span className="ml-1 font-normal text-white/40">({sp.skills.length})</span>
+                        </span>
+                        <CaretDown size={18} className={`transition ${showSkills ? "rotate-180" : ""}`} />
+                    </button>
+                    <AnimatePresence initial={false}>
+                        {showSkills && (
+                            <motion.div
+                                initial={{ height: 0, opacity: 0 }}
+                                animate={{ height: "auto", opacity: 1 }}
+                                exit={{ height: 0, opacity: 0 }}
+                                className="overflow-hidden"
                             >
-                                {skill.name}
-                                <span className="ml-2 text-accent">{"●".repeat(level)}</span>
-                            </span>
-                        ))}
-                    </div>
+                                <div className="flex flex-wrap gap-2 px-6 pb-6">
+                                    {sp.skills.map(({ skill, level }) => (
+                                        <span
+                                            key={skill.id}
+                                            className="rounded-full border border-white/10 bg-white/5 px-3 py-1.5 text-sm"
+                                        >
+                                            {skill.name}
+                                            <span className="ml-2 text-accent">{"●".repeat(level)}</span>
+                                        </span>
+                                    ))}
+                                </div>
+                            </motion.div>
+                        )}
+                    </AnimatePresence>
                 </div>
             )}
 

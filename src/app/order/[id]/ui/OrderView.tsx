@@ -76,7 +76,7 @@ function Content({ id }: { id: string }) {
     const o = order.data;
     const meta = ORDER_STATUS[o.status];
     const finished = isFinished(o.status);
-    const total = toNumber(o.price) + toNumber(o.trainingSurcharge);
+    const total = toNumber(o.price);
 
     return (
         <main className="mx-auto max-w-6xl space-y-8 px-6 py-10">

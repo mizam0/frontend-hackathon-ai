@@ -10,8 +10,10 @@ export type AssignmentStatus =
     | "REPLACED"
     | "EXPIRED";
 
+export type DisputeStatus = "PENDING" | "ADJUSTED" | "REJECTED";
+
 export type PriceDispute = {
-    status: string;
+    status: DisputeStatus;
     proposedPrice: Money | null;
     proposedDays: number | null;
     reason: string;

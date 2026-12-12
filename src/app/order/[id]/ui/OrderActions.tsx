@@ -35,7 +35,15 @@ export default function OrderActions({ order, onChanged }: Props) {
     }
 }
 
-function Panel({ title, text, children }: { title: string; text?: string; children?: React.ReactNode }) {
+function Panel({
+    title,
+    text,
+    children,
+}: {
+    title: string;
+    text?: string;
+    children?: React.ReactNode;
+}) {
     return (
         <div className="card p-6 sm:p-8">
             <h2 className="text-xl font-semibold">{title}</h2>
@@ -67,7 +75,7 @@ function Pay({ order, onChanged }: Props) {
     const overdue = order.status === "PAYMENT_OVERDUE";
     const left = useCountdown(overdue ? order.paymentGraceUntil : order.paymentDueAt);
     const { busy, error, run } = useAction(onChanged);
-    const total = toNumber(order.price) + toNumber(order.trainingSurcharge);
+    const total = toNumber(order.price);
 
     return (
         <Panel
@@ -85,17 +93,22 @@ function Pay({ order, onChanged }: Props) {
                     )}
                 </div>
                 <div className="text-right">
-                    <p className="text-xs text-white/40">{overdue ? "Льготный период" : "Осталось на оплату"}</p>
+                    <p className="text-xs text-white/40">
+                        {overdue ? "Льготный период" : "Осталось на оплату"}
+                    </p>
                     <p className={`font-mono text-2xl ${overdue ? "text-danger" : "text-warning"}`}>
                         {formatDuration(left)}
                     </p>
                 </div>
             </div>
             {error && <p className="mt-4 text-sm text-danger">{error}</p>}
-            <button className="btn mt-6" disabled={busy} onClick={() => run(() => ordersApi.pay(order.id))}>
+            <button
+                className="btn mt-6"
+                disabled={busy}
+                onClick={() => run(() => ordersApi.pay(order.id))}
+            >
                 {busy ? "Оплачиваем…" : "Внести на эскроу"}
             </button>
-            <p className="mt-3 text-xs text-white/30">Демо-режим: оплата эмулируется.</p>
         </Panel>
     );
 }
@@ -120,11 +133,17 @@ function ConfirmTerms({ order, onChanged }: Props) {
                 </div>
             </div>
             {order.confirmUntil && (
-                <p className="mt-4 text-sm text-warning">Нужно ответить за {formatDuration(left)}</p>
+                <p className="mt-4 text-sm text-warning">
+                    Нужно ответить за {formatDuration(left)}
+                </p>
             )}
             {error && <p className="mt-4 text-sm text-danger">{error}</p>}
             <div className="mt-5 flex flex-wrap gap-3">
-                <button className="btn" disabled={busy} onClick={() => run(() => ordersApi.confirmTerms(order.id, true))}>
+                <button
+                    className="btn"
+                    disabled={busy}
+                    onClick={() => run(() => ordersApi.confirmTerms(order.id, true))}
+                >
                     Принять условия
                 </button>
                 <button
@@ -142,9 +161,16 @@ function ConfirmTerms({ order, onChanged }: Props) {
 function Reactivate({ order, onChanged }: Props) {
     const { busy, error, run } = useAction(onChanged);
     return (
-        <Panel title="Заказ на паузе" text="Оплата не поступила вовремя. Возобновите заказ, чтобы продолжить.">
+        <Panel
+            title="Заказ на паузе"
+            text="Оплата не поступила вовремя. Возобновите заказ, чтобы продолжить."
+        >
             {error && <p className="mb-4 text-sm text-danger">{error}</p>}
-            <button className="btn" disabled={busy} onClick={() => run(() => ordersApi.reactivate(order.id))}>
+            <button
+                className="btn"
+                disabled={busy}
+                onClick={() => run(() => ordersApi.reactivate(order.id))}
+            >
                 Возобновить заказ
             </button>
         </Panel>
@@ -155,7 +181,9 @@ function Review({ order, onChanged }: Props) {
     const { busy, error, run } = useAction(onChanged);
     const [reason, setReason] = useState("");
     const [rejecting, setRejecting] = useState(false);
-    const ready = [...order.deliveries].reverse().find((d) => d.status === "READY_FOR_BUSINESS") ?? order.deliveries.at(-1);
+    const ready =
+        [...order.deliveries].reverse().find((d) => d.status === "READY_FOR_BUSINESS") ??
+        order.deliveries.at(-1);
 
     const download = () =>
         run(async () => {
@@ -165,7 +193,10 @@ function Review({ order, onChanged }: Props) {
         });
 
     return (
-        <Panel title="Примите работу" text="Скачайте результат, проверьте и примите. Если что-то не так, верните на доработку.">
+        <Panel
+            title="Примите работу"
+            text="Скачайте результат, проверьте и примите. Если что-то не так, верните на доработку."
+        >
             {ready && (
                 <div className="mb-5 rounded-xl border border-white/8 bg-white/3 p-4 text-sm">
                     <p className="font-medium">{ready.fileName}</p>
@@ -187,7 +218,8 @@ function Review({ order, onChanged }: Props) {
                         onChange={(e) => setReason(e.target.value)}
                     />
                     <p className="text-xs text-white/35">
-                        Первый возврат уходит исполнителю на доработку. Повторный — на рассмотрение администратору.
+                        Первый возврат уходит исполнителю на доработку. Повторный — на рассмотрение
+                        администратору.
                     </p>
                     <div className="flex gap-3">
                         <button
@@ -204,7 +236,11 @@ function Review({ order, onChanged }: Props) {
                 </div>
             ) : (
                 <div className="flex flex-wrap gap-3">
-                    <button className="btn" disabled={busy} onClick={() => run(() => deliveriesApi.accept(order.id))}>
+                    <button
+                        className="btn"
+                        disabled={busy}
+                        onClick={() => run(() => deliveriesApi.accept(order.id))}
+                    >
                         Принять работу
                     </button>
                     <button className="btn-outline" onClick={() => setRejecting(true)}>

@@ -7,10 +7,17 @@ import Modal from "@/components/ui/Modal";
 import Spinner from "@/components/ui/Spinner";
 import { errorMessage } from "@/lib/api";
 import { daysWord, formatDateTime, formatMoney } from "@/lib/format";
+import { SPECIALIST_ORDER_STATUS, TONE_CLASS } from "@/lib/order-status";
 import { digitsOnly } from "@/lib/validation";
-import type { Assignment } from "@/types/assignment";
+import type { Assignment, DisputeStatus } from "@/types/assignment";
 
 import DeliveryUpload from "./DeliveryUpload";
+
+const DISPUTE_STATUS: Record<DisputeStatus, string> = {
+    PENDING: "на рассмотрении",
+    ADJUSTED: "условия изменены",
+    REJECTED: "отклонено, условия прежние",
+};
 
 type Props = { id: string | null; onClose: () => void; onChanged: () => void };
 type Mode = "view" | "decline" | "dispute";
@@ -53,6 +60,7 @@ export default function AssignmentModal({ id, onClose, onChanged }: Props) {
         }
     };
 
+    const orderStatus = SPECIALIST_ORDER_STATUS[a?.order.status ?? "SEARCHING"];
     const offered = a?.status === "OFFERED";
     const canDispute = offered && new Date(a!.disputeUntil) > new Date() && !a!.dispute;
     const canDeliver = a?.status === "ACCEPTED" && ["IN_PROGRESS", "REVISION"].includes(a.order.status);
@@ -68,6 +76,13 @@ export default function AssignmentModal({ id, onClose, onChanged }: Props) {
                         <Box label="Оплата" value={formatMoney(a.price)} />
                         <Box label="Срок" value={`${a.deadlineDays} ${daysWord(a.deadlineDays)}`} />
                     </div>
+
+                    {a.status !== "OFFERED" && (
+                        <div className={`rounded-xl border p-4 text-sm ${TONE_CLASS[orderStatus.tone]}`}>
+                            <p className="font-medium">{orderStatus.label}</p>
+                            <p className="mt-1 text-white/60">{orderStatus.hint}</p>
+                        </div>
+                    )}
 
                     {a.order.skillSlugs.length > 0 && (
                         <div className="flex flex-wrap gap-2">
@@ -98,7 +113,7 @@ export default function AssignmentModal({ id, onClose, onChanged }: Props) {
 
                     {a.dispute && (
                         <div className="rounded-xl border border-warning/30 bg-warning/10 p-4 text-sm">
-                            <p className="font-medium text-warning">Оспаривание: {a.dispute.status}</p>
+                            <p className="font-medium text-warning">Оспаривание: {DISPUTE_STATUS[a.dispute.status] ?? a.dispute.status}</p>
                             <p className="mt-1 text-white/60">{a.dispute.reason}</p>
                             {a.dispute.moderatorNote && (
                                 <p className="mt-2 text-white/80">Модератор: {a.dispute.moderatorNote}</p>
