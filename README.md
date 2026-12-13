@@ -1,36 +1,51 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# 180% — фронтенд
 
-## Getting Started
+Публичный сайт и личные кабинеты платформы: бизнес проходит ИИ-бриф, получает готовые решения и платит через эскроу, IT-специалист проходит верификацию, берёт заказы и сдаёт работу.
+Next.js 16, React 19, Tailwind 4, Framer Motion, Phosphor Icons, axios.
 
-First, run the development server:
+## Запуск
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
+npm run dev     # http://localhost:3000
+npm run build && npm start
+npm run lint
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Запросы `/api/*` проксируются на бэкенд (`BACKEND_URL`, по умолчанию `http://localhost:4000`, см. `next.config.ts`), поэтому куки сессии остаются на домене сайта и CORS настраивать не нужно.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+| Переменная             | По умолчанию            | Для чего                                       |
+| ---------------------- | ----------------------- | ---------------------------------------------- |
+| `BACKEND_URL`          | `http://localhost:4000` | адрес бэкенда для прокси `/api/*`              |
+| `NEXT_PUBLIC_SITE_URL` | `http://localhost:3000` | канонический адрес сайта для SEO, sitemap, OG  |
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Порты: фронтенд 3000, админка 4200, бэкенд 4000, nginx 8080/8081.
 
-## Learn More
+> Куки не различают порты: вход на сайте и вход в админку на одном хосте `localhost` перезаписывают сессию друг друга. Чтобы работать в обоих окнах одновременно, откройте админку по `http://127.0.0.1:4200`.
 
-To learn more about Next.js, take a look at the following resources:
+## Страницы
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+- `/` — лендинг: герой, калькулятор цены, отзывы, FAQ.
+- `/auth` — вход и регистрация с выбором роли (бизнес / специалист), подтверждение почты кодом.
+- `/brief/business`, `/brief/specialist` — ИИ-бриф в формате диалога; бизнесу ИИ предлагает 2–3 решения, специалисту — подбирает навыки.
+- `/order/[id]` — заказ: статус, таймлайн, выбор решения, оплата, приёмка, отзыв.
+- `/profile` — кабинет. Бизнес: заказы и оплата. Специалист: назначения, сдача работы, верификация, дисциплина.
+- `/portfolio`, `/reviews`, `/about` — кейсы, отзывы, команда.
+- `/info`, `/info/[slug]` — юридические документы (оферта, соглашение, политика, cookies, правила, платежи, контент).
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Структура
 
-## Deploy on Vercel
+- `src/app` — маршруты. У страницы `page.tsx` (сервер, метаданные) и `ui/` с клиентскими компонентами раздела.
+- `src/api` — запросы к бэкенду по доменам (`auth`, `users`, `orders`, `briefs`, `skills`, `specialist`), `src/types` — типы ответов.
+- `src/components` — `ui` (общие элементы и поля ввода), `layout` (шапка, подвал), `auth` (форма быстрого старта, подтверждение почты, `RequireAuth`), `brief` (сцены брифа), `providers` (сессия).
+- `src/lib` — axios-клиент (`api.ts`), SEO-хелперы, форматирование, валидация, словарь статусов заказа.
+- `src/hooks` — `useLoad`, `useCountdown`, `useTouched`.
+- `src/data` — статический контент: команда, портфолио, тексты документов (`docs/`).
+- `public/images` — логотип, OG-картинка, фото команды и кейсов.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## Как устроена сессия
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- `AuthProvider` при старте запрашивает текущего пользователя; `useAuth()` отдаёт `user`, `role`, `isVerified` и т. д.
+- Клиент (`src/lib/api.ts`) при `401` один раз обновляет токен через `/auth/refresh` (общий запрос для параллельных вызовов, refresh-токен одноразовый) и повторяет запрос. Если не вышло — событие `app:session-expired`.
+- Ответ `403` «Подтвердите почту» открывает модалку подтверждения (`app:verify-required`).
+- Закрытые страницы оборачиваются в `RequireAuth`, приватные — в `privateMetadata` (не индексируются).
