@@ -7,6 +7,7 @@ import { documents, getDoc } from "@/data/documents";
 import { formatDate } from "@/lib/format";
 import { createMetadata } from "@/lib/seo";
 
+import { DocBlocks } from "../ui/DocBlocks";
 import { DocIconView } from "../ui/DocIconView";
 
 type Props = { params: Promise<{ slug: string }> };
@@ -49,7 +50,7 @@ export default async function DocumentPage({ params }: Props) {
                         {doc.sections.map((s) => (
                             <section key={s.heading}>
                                 <h2 className="text-xl font-semibold">{s.heading}</h2>
-                                <p className="mt-3 leading-8 text-white/60">{s.text}</p>
+                                <DocBlocks blocks={s.blocks} />
                             </section>
                         ))}
                     </div>
