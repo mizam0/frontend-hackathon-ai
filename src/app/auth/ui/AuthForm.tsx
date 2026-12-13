@@ -10,15 +10,16 @@ import { authApi } from "@/api/auth";
 import { useAuth } from "@/components/providers/AuthProvider";
 import EmailInput from "@/components/ui/EmailInput";
 import Spinner from "@/components/ui/Spinner";
-import { errorMessage } from "@/lib/api";
-import { digitsOnly } from "@/lib/validation";
+import { ApiError, errorMessage } from "@/lib/api";
+import { digitsOnly, isEmail } from "@/lib/validation";
 import type { Role } from "@/types/user";
 
 import RoleToggle from "./RoleToggle";
 
 type Mode = "start" | "login" | "code";
 
-const safeNext = (next: string | null) => (next && next.startsWith("/") && !next.startsWith("//") ? next : null);
+const safeNext = (next: string | null) =>
+    next && next.startsWith("/") && !next.startsWith("//") ? next : null;
 
 export default function AuthForm() {
     const router = useRouter();
@@ -32,7 +33,9 @@ export default function AuthForm() {
         return "start";
     });
     const toBrief = useRef(false);
-    const [role, setRole] = useState<Role>(params.get("role") === "specialist" ? "SPECIALIST" : "BUSINESS");
+    const [role, setRole] = useState<Role>(
+        params.get("role") === "specialist" ? "SPECIALIST" : "BUSINESS",
+    );
     const [email, setEmail] = useState(params.get("email") ?? "");
     const [password, setPassword] = useState("");
     const [code, setCode] = useState("");
@@ -42,7 +45,8 @@ export default function AuthForm() {
     const next = safeNext(params.get("next"));
 
     useEffect(() => {
-        if (!isLoading && user && mode !== "code" && !toBrief.current) router.replace(next ?? "/profile");
+        if (!isLoading && user && mode !== "code" && !toBrief.current)
+            router.replace(next ?? "/profile");
     }, [isLoading, user, mode, next, router]);
 
     const run = async (fn: () => Promise<void>) => {
@@ -91,6 +95,23 @@ export default function AuthForm() {
 
     const resend = () => run(async () => void (await authApi.requestCode(email.trim())));
 
+    const loginByCode = () => {
+        if (!isEmail(email)) {
+            setError("Укажите почту, на неё придёт код");
+            return;
+        }
+        run(async () => {
+            try {
+                await authApi.requestCode(email.trim());
+            } catch (e) {
+                // 429: код уже отправлен меньше минуты назад, он ещё действует
+                if (!(e instanceof ApiError && e.status === 429)) throw e;
+            }
+            setCode("");
+            setMode("code");
+        });
+    };
+
     if (isLoading || (user && mode !== "code")) return <Spinner full />;
 
     return (
@@ -110,16 +131,24 @@ export default function AuthForm() {
                             <form onSubmit={start} className="space-y-6">
                                 <div>
                                     <p className="eyebrow">Начать</p>
-                                    <h1 className="mt-3 text-3xl font-bold tracking-tight">Расскажите, зачем вы здесь</h1>
+                                    <h1 className="mt-3 text-3xl font-bold tracking-tight">
+                                        Расскажите, зачем вы здесь
+                                    </h1>
                                     <p className="mt-3 text-sm text-muted">
-                                        Оставьте почту — дальше короткий бриф. Регистрироваться отдельно не нужно.
+                                        Оставьте почту — дальше короткий бриф. Регистрироваться
+                                        отдельно не нужно.
                                     </p>
                                 </div>
                                 <RoleToggle value={role} onChange={setRole} />
-                                <EmailInput placeholder="you@company.ru" value={email} onChange={setEmail} />
+                                <EmailInput
+                                    placeholder="you@company.ru"
+                                    value={email}
+                                    onChange={setEmail}
+                                />
                                 {error && <p className="text-sm text-danger">{error}</p>}
                                 <button className="btn w-full" disabled={busy}>
-                                    {busy ? "Секунду…" : "Продолжить"} <ArrowRight size={18} weight="bold" />
+                                    {busy ? "Секунду…" : "Продолжить"}{" "}
+                                    <ArrowRight size={18} weight="bold" />
                                 </button>
                                 <p className="text-center text-sm text-muted">
                                     Уже есть аккаунт?{" "}
@@ -173,13 +202,8 @@ export default function AuthForm() {
                                     <button
                                         type="button"
                                         className="cursor-pointer hover:text-white"
-                                        disabled={!email || busy}
-                                        onClick={() =>
-                                            run(async () => {
-                                                await authApi.requestCode(email.trim());
-                                                setMode("code");
-                                            })
-                                        }
+                                        disabled={busy}
+                                        onClick={loginByCode}
                                     >
                                         Войти по коду
                                     </button>
@@ -190,10 +214,17 @@ export default function AuthForm() {
                         {mode === "code" && (
                             <form onSubmit={verify} className="space-y-6">
                                 <div>
-                                    <CheckCircle size={32} weight="duotone" className="text-accent" />
-                                    <h1 className="mt-3 text-3xl font-bold tracking-tight">Введите код</h1>
+                                    <CheckCircle
+                                        size={32}
+                                        weight="duotone"
+                                        className="text-accent"
+                                    />
+                                    <h1 className="mt-3 text-3xl font-bold tracking-tight">
+                                        Введите код
+                                    </h1>
                                     <p className="mt-3 text-sm text-muted">
-                                        Мы отправили 6 цифр на <span className="text-white">{email}</span>.
+                                        Мы отправили 6 цифр на{" "}
+                                        <span className="text-white">{email}</span>.
                                     </p>
                                 </div>
                                 <input
@@ -211,7 +242,11 @@ export default function AuthForm() {
                                     {busy ? "Проверяем…" : "Подтвердить"}
                                 </button>
                                 <div className="flex justify-between text-sm text-muted">
-                                    <button type="button" className="cursor-pointer hover:text-white" onClick={resend}>
+                                    <button
+                                        type="button"
+                                        className="cursor-pointer hover:text-white"
+                                        onClick={resend}
+                                    >
                                         Отправить ещё раз
                                     </button>
                                     <button
@@ -231,7 +266,10 @@ export default function AuthForm() {
                     </motion.div>
                 </AnimatePresence>
 
-                <Link href="/" className="mt-8 block text-center text-xs text-white/30 transition hover:text-accent">
+                <Link
+                    href="/"
+                    className="mt-8 block text-center text-xs text-white/30 transition hover:text-accent"
+                >
                     ← На главную
                 </Link>
             </div>

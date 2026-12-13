@@ -9,7 +9,8 @@ export const authApi = {
         post<{ ok: boolean }>("/auth/code/verify", { email, code }),
     login: (email: string, password: string) =>
         post<{ ok: boolean }>("/auth/login", { email, password }),
-    setPassword: (password: string) => post<{ ok: boolean }>("/auth/password", { password }),
+    setPassword: (password: string, currentPassword?: string) =>
+        post<{ ok: boolean }>("/auth/password", { password, currentPassword }),
     logout: () => post<{ ok: boolean }>("/auth/logout"),
     me: () => get<User>("/auth/me"),
 };
