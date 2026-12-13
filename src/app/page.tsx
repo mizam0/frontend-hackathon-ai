@@ -1,174 +1,320 @@
-import {
-    ArrowRightIcon,
-    ChatCircleTextIcon,
-    CodeIcon,
-    LightbulbIcon,
-    LockKeyIcon,
-    MagnifyingGlassIcon,
-    RocketIcon,
-    ShieldCheckIcon,
-    UsersThreeIcon,
-} from "@phosphor-icons/react/dist/ssr";
-import Link from "next/link";
 import { Metadata } from "next";
-
-import Reveal from "@/components/ui/Reveal";
+import Link from "next/link";
 import { createMetadata } from "@/lib/seo";
-
-import Hero from "./ui/Hero";
+import PriceCalculator from "@/app/ui/PriceCalculator";
 
 export const metadata: Metadata = createMetadata({
     title: "Платформа для внедрения ИИ в бизнес",
     description:
-        "Опишите задачу — ИИ предложит решения с ценой и сроком, мы найдём проверенного исполнителя, а оплата останется на эскроу до приёмки работы.",
+        "Найдите проверенных исполнителей для ИИ-проектов: чат-боты, автоматизация, аналитика. Прозрачные условия, безопасные платежи и реальные кейсы.",
     path: "/",
 });
 
+// Ключевые цифры платформы
+const stats = [
+    { value: "3 шага", label: "от задачи до готового решения" },
+    { value: "100%", label: "оплата проходит через платформу" },
+    { value: "24/7", label: "доступ к проектам и переписке" },
+    { value: "0 ₽", label: "за размещение задачи" },
+];
+
+// Как это работает
 const steps = [
     {
-        icon: ChatCircleTextIcon,
+        number: "01",
         title: "Опишите задачу",
-        text: "Ответьте на несколько вопросов. ИИ уточнит детали, как опытный консультант.",
+        text: "Расскажите, что нужно автоматизировать или улучшить: цели, сроки и ориентировочный бюджет.",
     },
     {
-        icon: LightbulbIcon,
-        title: "Выберите решение",
-        text: "Получите 2–3 варианта с понятной целью, ценой, сроком и техническим заданием.",
+        number: "02",
+        title: "Выберите исполнителя",
+        text: "Получите отклики от специалистов, сравните опыт, кейсы и условия, затем выберите подходящего.",
     },
     {
-        icon: MagnifyingGlassIcon,
-        title: "Мы найдём исполнителя",
-        text: "Подбираем верифицированного специалиста по навыкам и рейтингу.",
-    },
-    {
-        icon: RocketIcon,
-        title: "Примите результат",
-        text: "Оплата хранится на эскроу и уходит исполнителю только после вашей приёмки.",
+        number: "03",
+        title: "Получите результат",
+        text: "Следите за ходом работ, принимайте этапы и оплачивайте только то, что действительно сдано.",
     },
 ];
 
-const guarantees = [
+// Направления работ
+const directions = [
     {
-        icon: LockKeyIcon,
-        title: "Эскроу-оплата",
-        text: "Деньги защищены, пока вы не приняли работу.",
+        title: "Чат-боты и ассистенты",
+        text: "Поддержка клиентов, внутренние помощники сотрудников, голосовые и текстовые сценарии.",
     },
     {
-        icon: ShieldCheckIcon,
-        title: "Проверка результата",
-        text: "Каждый архив проходит антивирус и проверку качества до того, как попадёт к вам.",
+        title: "Автоматизация процессов",
+        text: "Обработка заявок, документов и писем без ручной рутины, интеграции с CRM и ERP.",
     },
     {
-        icon: UsersThreeIcon,
-        title: "Верифицированные исполнители",
-        text: "Работаем с самозанятыми, ИП и компаниями. Рейтинг растёт за качество и сроки.",
+        title: "Аналитика и прогнозы",
+        text: "Модели спроса, скоринг, поиск аномалий и дашборды для принятия решений.",
     },
     {
-        icon: CodeIcon,
-        title: "Компенсация за просрочку",
-        text: "Если исполнитель задерживает сдачу, вы получаете часть суммы обратно.",
+        title: "Компьютерное зрение",
+        text: "Распознавание изображений, контроль качества, учёт и распознавание документов.",
+    },
+    {
+        title: "Генерация контента",
+        text: "Тексты, описания товаров, изображения и маркетинговые материалы под ваш стиль.",
+    },
+    {
+        title: "Консалтинг и аудит",
+        text: "Оценка применимости ИИ, дорожная карта внедрения и расчёт окупаемости.",
     },
 ];
 
-export default function Home() {
+// Преимущества платформы
+const benefits = [
+    {
+        title: "Безопасные платежи",
+        text: "Деньги защищены на платформе и переводятся исполнителю после приёмки работы.",
+    },
+    {
+        title: "Понятные правила",
+        text: "Для заказчиков и исполнителей описаны условия, ответственность сторон и порядок споров.",
+    },
+    {
+        title: "Реальные кейсы",
+        text: "В портфолио — завершённые проекты с задачей, решением, сроками и цифрами результата.",
+    },
+    {
+        title: "Прозрачная коммуникация",
+        text: "Вся переписка и история изменений хранятся в одном месте, ничего не теряется.",
+    },
+];
+
+// Частые вопросы
+const faq = [
+    {
+        question: "Сколько стоит размещение задачи?",
+        answer: "Размещение задачи бесплатно. Вы платите только исполнителю за согласованную работу.",
+    },
+    {
+        question: "Как защищены мои деньги?",
+        answer: "Оплата проходит через платформу и передаётся исполнителю после приёмки результата. Подробнее — в разделе про платежи.",
+    },
+    {
+        question: "Что делать, если результат не устроил?",
+        answer: "Сначала обсудите правки с исполнителем. Если договориться не удалось, действует процедура разрешения споров из правил платформы.",
+    },
+    {
+        question: "Нужно ли разбираться в ИИ, чтобы начать?",
+        answer: "Нет. Достаточно описать бизнес-задачу своими словами — исполнители помогут подобрать подходящее решение.",
+    },
+];
+
+export default function HomePage() {
     return (
-        <main className="flex-1 overflow-hidden">
-            <Hero />
+        <main className="mx-auto max-w-6xl px-6 py-16">
+            {/* Первый экран */}
+            <section className="py-8 sm:py-16">
+                <p className="eyebrow">Платформа для внедрения ИИ</p>
+                <h1 className="mt-4 max-w-4xl text-4xl font-bold tracking-tight sm:text-6xl">
+                    Внедряйте ИИ в бизнес <span className="text-accent">с проверенными исполнителями.</span>
+                </h1>
+                <p className="mt-6 max-w-2xl text-lg text-muted">
+                    Опишите задачу, получите отклики специалистов и ведите проект от идеи до результата — с
+                    безопасной оплатой и понятными правилами для обеих сторон.
+                </p>
+                <div className="mt-8 flex flex-wrap items-center gap-3">
+                    <Link href="/auth?role=business" className="btn px-8 py-4">
+                        Разместить задачу →
+                    </Link>
+                    <Link href="/portfolio" className="btn-outline px-8 py-4">
+                        Смотреть кейсы
+                    </Link>
+                </div>
+            </section>
 
-            <section id="how" className="border-y border-white/8 bg-white/2 px-6 py-24">
-                <div className="mx-auto max-w-7xl">
-                    <Reveal>
-                        <p className="eyebrow">Как это работает</p>
-                        <h2 className="mt-4 max-w-2xl text-4xl font-bold tracking-tight sm:text-5xl">
-                            От проблемы до готового решения за четыре шага.
+            {/* Ключевые цифры */}
+            <section className="grid grid-cols-2 gap-4 py-8 md:grid-cols-4">
+                {stats.map((item) => (
+                    <div key={item.label} className="rounded-2xl border border-white/10 bg-white/[0.03] p-6">
+                        <p className="text-3xl font-bold text-accent">{item.value}</p>
+                        <p className="mt-2 text-sm text-muted">{item.label}</p>
+                    </div>
+                ))}
+            </section>
+
+            {/* Как это работает */}
+            <section className="py-16">
+                <p className="eyebrow">Как это работает</p>
+                <h2 className="mt-4 max-w-2xl text-3xl font-bold tracking-tight sm:text-4xl">
+                    Три шага от задачи до результата
+                </h2>
+                <div className="mt-10 grid gap-4 md:grid-cols-3">
+                    {steps.map((step) => (
+                        <div key={step.number} className="rounded-2xl border border-white/10 bg-white/[0.03] p-6">
+                            <p className="text-sm font-semibold text-accent">{step.number}</p>
+                            <h3 className="mt-3 text-xl font-semibold">{step.title}</h3>
+                            <p className="mt-3 text-sm leading-relaxed text-muted">{step.text}</p>
+                        </div>
+                    ))}
+                </div>
+            </section>
+
+            {/* Калькулятор стоимости */}
+            <section className="py-16">
+                <div className="grid gap-10 lg:grid-cols-2 lg:items-center">
+                    <div>
+                        <p className="eyebrow">Калькулятор</p>
+                        <h2 className="mt-4 text-3xl font-bold tracking-tight sm:text-4xl">
+                            Оцените стоимость проекта заранее
                         </h2>
-                    </Reveal>
+                        <p className="mt-5 max-w-lg text-muted">
+                            Передвиньте ползунок сложности и посмотрите, из чего складывается цена: доля
+                            исполнителя, комиссия платформы и итоговая сумма к оплате.
+                        </p>
+                    </div>
+                    <PriceCalculator />
+                </div>
+            </section>
 
-                    <div className="mt-14 grid gap-4 md:grid-cols-2 lg:grid-cols-4">
-                        {steps.map(({ icon: Icon, title, text }, i) => (
-                            <Reveal key={title} delay={i * 0.08}>
-                                <div className="card group h-full p-6 transition hover:-translate-y-1 hover:border-accent/40">
-                                    <div className="flex items-center justify-between">
-                                        <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-accent/10 text-accent">
-                                            <Icon size={24} weight="duotone" />
-                                        </span>
-                                        <span className="font-mono text-xs text-white/20">
-                                            0{i + 1}
-                                        </span>
-                                    </div>
-                                    <h3 className="mt-8 text-lg font-semibold">{title}</h3>
-                                    <p className="mt-3 text-sm leading-6 text-muted">{text}</p>
-                                </div>
-                            </Reveal>
+            {/* Направления работ */}
+            <section className="py-16">
+                <p className="eyebrow">Направления</p>
+                <h2 className="mt-4 max-w-2xl text-3xl font-bold tracking-tight sm:text-4xl">
+                    Какие задачи можно решить с помощью ИИ
+                </h2>
+                <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                    {directions.map((item) => (
+                        <div
+                            key={item.title}
+                            className="rounded-2xl border border-white/10 bg-white/[0.03] p-6 transition hover:border-white/25"
+                        >
+                            <h3 className="text-lg font-semibold">{item.title}</h3>
+                            <p className="mt-3 text-sm leading-relaxed text-muted">{item.text}</p>
+                        </div>
+                    ))}
+                </div>
+            </section>
+
+            {/* Преимущества */}
+            <section className="py-16">
+                <div className="grid gap-10 lg:grid-cols-2">
+                    <div>
+                        <p className="eyebrow">Почему мы</p>
+                        <h2 className="mt-4 text-3xl font-bold tracking-tight sm:text-4xl">
+                            Спокойствие для заказчика, ясность для исполнителя
+                        </h2>
+                        <p className="mt-5 max-w-lg text-muted">
+                            Мы убрали хаос из поиска подрядчиков: условия фиксируются заранее, а оплата и приёмка
+                            работ проходят по понятной схеме.
+                        </p>
+                        <div className="mt-8 flex flex-wrap gap-3">
+                            <Link href="/info/customer-rules" className="btn-outline">
+                                Правила для заказчиков
+                            </Link>
+                            <Link href="/info/payments" className="btn-outline">
+                                Как работают платежи
+                            </Link>
+                        </div>
+                    </div>
+                    <div className="grid gap-4 sm:grid-cols-2">
+                        {benefits.map((item) => (
+                            <div key={item.title} className="rounded-2xl border border-white/10 bg-white/[0.03] p-6">
+                                <h3 className="text-base font-semibold">{item.title}</h3>
+                                <p className="mt-3 text-sm leading-relaxed text-muted">{item.text}</p>
+                            </div>
                         ))}
                     </div>
                 </div>
             </section>
 
-            <section className="mx-auto max-w-7xl px-6 py-24">
-                <Reveal>
-                    <p className="eyebrow">Почему 180%</p>
-                    <h2 className="mt-4 max-w-2xl text-4xl font-bold tracking-tight sm:text-5xl">
-                        Бизнесу спокойно. Специалистам честно.
+            {/* Кейсы */}
+            <section className="py-16">
+                <div className="rounded-3xl border border-white/10 bg-white/[0.03] p-8 sm:p-12">
+                    <p className="eyebrow">Портфолио</p>
+                    <h2 className="mt-4 max-w-2xl text-3xl font-bold tracking-tight sm:text-4xl">
+                        Реальные проекты с результатом в цифрах
                     </h2>
-                </Reveal>
-
-                <div className="mt-14 grid gap-x-12 gap-y-10 sm:grid-cols-2">
-                    {guarantees.map(({ icon: Icon, title, text }, i) => (
-                        <Reveal key={title} delay={i * 0.06}>
-                            <div className="flex gap-5">
-                                <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-white/10 text-accent">
-                                    <Icon size={24} weight="duotone" />
-                                </span>
-                                <div>
-                                    <h3 className="text-lg font-semibold">{title}</h3>
-                                    <p className="mt-2 text-sm leading-6 text-muted">{text}</p>
-                                </div>
-                            </div>
-                        </Reveal>
-                    ))}
+                    <p className="mt-5 max-w-xl text-muted">
+                        В каждом кейсе — задача, решение, сроки и бюджет. Так проще понять, чего ждать от
+                        собственного проекта.
+                    </p>
+                    <Link href="/portfolio" className="btn-outline mt-8 inline-flex">
+                        Открыть все кейсы
+                    </Link>
                 </div>
             </section>
 
-            <section className="px-6 pb-24">
-                <Reveal className="relative mx-auto grid max-w-7xl gap-6 md:grid-cols-2">
-                    <div className="card relative overflow-hidden p-8 sm:p-10">
-                        <div className="pointer-events-none absolute -top-24 -right-24 h-64 w-64 rounded-full bg-accent/10 blur-[90px]" />
-                        <p className="eyebrow">Для бизнеса</p>
-                        <h3 className="mt-4 text-2xl font-bold sm:text-3xl">
-                            Есть рутина, которую пора автоматизировать?
-                        </h3>
-                        <p className="mt-3 text-sm leading-6 text-muted">
-                            Расскажите о ней — получите варианты решения с ценой и сроком.
+            {/* Для исполнителей */}
+            <section className="py-16">
+                <div className="grid gap-10 rounded-3xl border border-white/10 bg-white/[0.03] p-8 sm:p-12 lg:grid-cols-2">
+                    <div>
+                        <p className="eyebrow">Для специалистов</p>
+                        <h2 className="mt-4 text-3xl font-bold tracking-tight sm:text-4xl">
+                            Находите проекты и растите вместе с платформой
+                        </h2>
+                        <p className="mt-5 max-w-lg text-muted">
+                            Получайте заказы от бизнеса, показывайте свои кейсы и работайте по понятным правилам
+                            с гарантированной оплатой за принятые этапы.
                         </p>
-                        <Link href="/auth?role=business" className="btn mt-8">
-                            Описать задачу <ArrowRightIcon size={18} weight="bold" />
-                        </Link>
+                        <div className="mt-8 flex flex-wrap items-center gap-3">
+                            <Link href="/auth?role=specialist" className="btn-outline">
+                                Стать исполнителем →
+                            </Link>
+                            <Link
+                                href="/info/specialist-rules"
+                                className="inline-flex items-center px-2 py-3 text-sm text-white/55 transition hover:text-white"
+                            >
+                                Правила для исполнителей
+                            </Link>
+                        </div>
                     </div>
-                    <div className="card relative overflow-hidden p-8 sm:p-10">
-                        <p className="eyebrow">Для IT-специалистов</p>
-                        <h3 className="mt-4 text-2xl font-bold sm:text-3xl">
-                            Хотите стабильный поток заказов на ИИ?
-                        </h3>
-                        <p className="mt-3 text-sm leading-6 text-muted">
-                            Пройдите бриф и верификацию, а мы подберём задачи под ваши навыки.
-                        </p>
-                        <Link href="/auth?role=specialist" className="btn-outline mt-8">
-                            Стать исполнителем <ArrowRightIcon size={18} />
-                        </Link>
-                    </div>
-                </Reveal>
+                    <ul className="space-y-4 text-sm text-muted">
+                        <li className="rounded-2xl border border-white/10 p-5">
+                            Профиль со специализацией, опытом и кейсами, который видят заказчики.
+                        </li>
+                        <li className="rounded-2xl border border-white/10 p-5">
+                            Отклики на задачи, подходящие под ваши навыки и бюджет.
+                        </li>
+                        <li className="rounded-2xl border border-white/10 p-5">
+                            Выплаты после приёмки этапов и защита в спорных ситуациях.
+                        </li>
+                    </ul>
+                </div>
             </section>
 
-            <section className="border-t border-white/8 px-6 py-20 text-center">
-                <Reveal>
-                    <h2 className="mx-auto max-w-2xl text-3xl font-bold tracking-tight sm:text-4xl">
-                        Посмотрите, что уже сделано.
-                    </h2>
-                    <Link href="/portfolio" className="btn-outline mt-8">
-                        Смотреть кейсы <ArrowRightIcon size={18} />
+            {/* Частые вопросы */}
+            <section className="py-16">
+                <p className="eyebrow">FAQ</p>
+                <h2 className="mt-4 max-w-2xl text-3xl font-bold tracking-tight sm:text-4xl">Частые вопросы</h2>
+                <div className="mt-10 grid gap-4 md:grid-cols-2">
+                    {faq.map((item) => (
+                        <div key={item.question} className="rounded-2xl border border-white/10 bg-white/[0.03] p-6">
+                            <h3 className="text-base font-semibold">{item.question}</h3>
+                            <p className="mt-3 text-sm leading-relaxed text-muted">{item.answer}</p>
+                        </div>
+                    ))}
+                </div>
+                <p className="mt-8 text-sm text-muted">
+                    Остались вопросы? Загляните в{" "}
+                    <Link href="/info" className="text-accent underline-offset-4 hover:underline">
+                        справочный раздел
                     </Link>
-                </Reveal>
+                    .
+                </p>
+            </section>
+
+            {/* Финальный призыв */}
+            <section className="py-16 text-center">
+                <h2 className="mx-auto max-w-3xl text-3xl font-bold tracking-tight sm:text-5xl">
+                    Готовы начать <span className="text-accent">внедрение ИИ?</span>
+                </h2>
+                <p className="mx-auto mt-5 max-w-xl text-muted">
+                    Разместите первую задачу бесплатно и получите отклики специалистов уже сегодня.
+                </p>
+                <div className="mt-8 flex flex-wrap justify-center gap-3">
+                    <Link href="/auth?role=business" className="btn px-8 py-4">
+                        Разместить задачу
+                    </Link>
+                    <Link href="/portfolio" className="btn-outline px-8 py-4">
+                        Посмотреть кейсы
+                    </Link>
+                </div>
             </section>
         </main>
     );
