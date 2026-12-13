@@ -9,7 +9,7 @@ import { useEffect, useState } from "react";
 import { useAuth } from "@/components/providers/AuthProvider";
 
 const navigation = [
-    { label: "Как это работает", href: "/#how" },
+    { label: "Отзывы", href: "/reviews" },
     { label: "Кейсы", href: "/portfolio" },
     { label: "Документы", href: "/info" },
     { label: "О нас", href: "/about" },

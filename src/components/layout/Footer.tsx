@@ -5,7 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 
 const navigation = [
-    { label: "Как это работает", href: "/#how" },
+    { label: "Отзывы", href: "/reviews" },
     { label: "Кейсы", href: "/portfolio" },
     { label: "Документы", href: "/info" },
     { label: "О нас", href: "/about" },

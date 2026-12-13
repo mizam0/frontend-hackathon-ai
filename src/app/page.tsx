@@ -1,6 +1,7 @@
 import { Metadata } from "next";
 import Link from "next/link";
 import { createMetadata } from "@/lib/seo";
+import LatestReviews from "@/app/ui/LatestReviews";
 import PriceCalculator from "@/app/ui/PriceCalculator";
 
 export const metadata: Metadata = createMetadata({
@@ -131,7 +132,7 @@ export default function HomePage() {
             {/* Ключевые цифры */}
             <section className="grid grid-cols-2 gap-4 py-8 md:grid-cols-4">
                 {stats.map((item) => (
-                    <div key={item.label} className="rounded-2xl border border-white/10 bg-white/[0.03] p-6">
+                    <div key={item.label} className="rounded-2xl border border-white/10 bg-white/3 p-6">
                         <p className="text-3xl font-bold text-accent">{item.value}</p>
                         <p className="mt-2 text-sm text-muted">{item.label}</p>
                     </div>
@@ -146,7 +147,7 @@ export default function HomePage() {
                 </h2>
                 <div className="mt-10 grid gap-4 md:grid-cols-3">
                     {steps.map((step) => (
-                        <div key={step.number} className="rounded-2xl border border-white/10 bg-white/[0.03] p-6">
+                        <div key={step.number} className="rounded-2xl border border-white/10 bg-white/3 p-6">
                             <p className="text-sm font-semibold text-accent">{step.number}</p>
                             <h3 className="mt-3 text-xl font-semibold">{step.title}</h3>
                             <p className="mt-3 text-sm leading-relaxed text-muted">{step.text}</p>
@@ -182,7 +183,7 @@ export default function HomePage() {
                     {directions.map((item) => (
                         <div
                             key={item.title}
-                            className="rounded-2xl border border-white/10 bg-white/[0.03] p-6 transition hover:border-white/25"
+                            className="rounded-2xl border border-white/10 bg-white/3 p-6 transition hover:border-white/25"
                         >
                             <h3 className="text-lg font-semibold">{item.title}</h3>
                             <p className="mt-3 text-sm leading-relaxed text-muted">{item.text}</p>
@@ -214,7 +215,7 @@ export default function HomePage() {
                     </div>
                     <div className="grid gap-4 sm:grid-cols-2">
                         {benefits.map((item) => (
-                            <div key={item.title} className="rounded-2xl border border-white/10 bg-white/[0.03] p-6">
+                            <div key={item.title} className="rounded-2xl border border-white/10 bg-white/3 p-6">
                                 <h3 className="text-base font-semibold">{item.title}</h3>
                                 <p className="mt-3 text-sm leading-relaxed text-muted">{item.text}</p>
                             </div>
@@ -223,9 +224,12 @@ export default function HomePage() {
                 </div>
             </section>
 
+            {/* Последние отзывы */}
+            <LatestReviews />
+
             {/* Кейсы */}
             <section className="py-16">
-                <div className="rounded-3xl border border-white/10 bg-white/[0.03] p-8 sm:p-12">
+                <div className="rounded-3xl border border-white/10 bg-white/3 p-8 sm:p-12">
                     <p className="eyebrow">Портфолио</p>
                     <h2 className="mt-4 max-w-2xl text-3xl font-bold tracking-tight sm:text-4xl">
                         Реальные проекты с результатом в цифрах
@@ -242,7 +246,7 @@ export default function HomePage() {
 
             {/* Для исполнителей */}
             <section className="py-16">
-                <div className="grid gap-10 rounded-3xl border border-white/10 bg-white/[0.03] p-8 sm:p-12 lg:grid-cols-2">
+                <div className="grid gap-10 rounded-3xl border border-white/10 bg-white/3 p-8 sm:p-12 lg:grid-cols-2">
                     <div>
                         <p className="eyebrow">Для специалистов</p>
                         <h2 className="mt-4 text-3xl font-bold tracking-tight sm:text-4xl">
@@ -284,7 +288,7 @@ export default function HomePage() {
                 <h2 className="mt-4 max-w-2xl text-3xl font-bold tracking-tight sm:text-4xl">Частые вопросы</h2>
                 <div className="mt-10 grid gap-4 md:grid-cols-2">
                     {faq.map((item) => (
-                        <div key={item.question} className="rounded-2xl border border-white/10 bg-white/[0.03] p-6">
+                        <div key={item.question} className="rounded-2xl border border-white/10 bg-white/3 p-6">
                             <h3 className="text-base font-semibold">{item.question}</h3>
                             <p className="mt-3 text-sm leading-relaxed text-muted">{item.answer}</p>
                         </div>

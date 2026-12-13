@@ -10,6 +10,7 @@ import { formatDuration, formatMoney, toNumber } from "@/lib/format";
 import type { OrderDetail } from "@/types/order";
 
 import ReviewForm from "./ReviewForm";
+import ReviewStatus from "./ReviewStatus";
 import SolutionPicker from "./SolutionPicker";
 
 type Props = { order: OrderDetail; onChanged: () => void };
@@ -29,7 +30,11 @@ export default function OrderActions({ order, onChanged }: Props) {
             return <Review order={order} onChanged={onChanged} />;
         case "COMPLETED":
         case "TRAINING":
-            return <ReviewForm orderId={order.id} />;
+            return order.review ? (
+                <ReviewStatus review={order.review} />
+            ) : (
+                <ReviewForm orderId={order.id} onSubmitted={onChanged} />
+            );
         default:
             return null;
     }

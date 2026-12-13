@@ -11,7 +11,7 @@ import { isPhoneComplete, normalizePhone, phoneError } from "@/lib/validation";
 
 const COMMENT_MAX = 3000;
 
-export default function ReviewForm({ orderId }: { orderId: string }) {
+export default function ReviewForm({ orderId, onSubmitted }: { orderId: string; onSubmitted: () => void }) {
     const [rating, setRating] = useState(0);
     const [comment, setComment] = useState("");
     const [allowContact, setAllowContact] = useState(false);
@@ -33,10 +33,13 @@ export default function ReviewForm({ orderId }: { orderId: string }) {
                 ...(allowContact ? { contactPhone: normalizePhone(phone) } : {}),
             });
             setDone(true);
+            onSubmitted();
         } catch (e) {
             const msg = errorMessage(e);
-            if (/уже/i.test(msg)) setDone(true);
-            else setError(msg);
+            if (/уже/i.test(msg)) {
+                setDone(true);
+                onSubmitted();
+            } else setError(msg);
         } finally {
             setBusy(false);
         }

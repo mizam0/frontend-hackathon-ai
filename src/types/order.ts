@@ -1,3 +1,5 @@
+import type { OrderReview } from "./review";
+
 export type OrderStatus =
     | "SOLUTIONS_PENDING"
     | "SEARCHING"
@@ -81,6 +83,7 @@ export type OrderDetail = OrderListItem & {
     deliveries: Delivery[];
     specialist: { displayName: string; coefficient: number } | null;
     brief: { solutions: OrderSolutionBrief[] } | null;
+    review: OrderReview | null;
     lateCompensation?: Money | null;
     compensationPaid?: boolean;
 };
